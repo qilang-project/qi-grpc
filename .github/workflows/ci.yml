@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: 验收
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: qilang-project/qi/.github/actions/setup-qi@main
+
+      - name: 安装 grpcurl
+        run: |
+          go install github.com/fullstorydev/grpcurl/cmd/grpcurl@v1.9.3
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: 验收
+        run: ./跑验收.sh
